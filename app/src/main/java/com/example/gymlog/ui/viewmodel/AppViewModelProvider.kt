@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.gymlog.GymLogApplication
+import com.example.gymlog.sensors.AndroidSensorSource
 
 //builds every viewmodel and gives it the shared repository from GymLogApplication
 object AppViewModelProvider {
@@ -18,12 +19,21 @@ object AppViewModelProvider {
                 gymLogApplication().reminderScheduler
             )
         }
+        initializer {
+            LiveSessionViewModel(
+                gymLogApplication().workoutRepository,
+                AndroidSensorSource(gymLogApplication())
+            )
+        }
         //the saved state handle holds the navigation arguments such as workoutId
         initializer {
             DetailViewModel(this.createSavedStateHandle(), gymLogApplication().workoutRepository)
         }
         initializer {
             AddEditViewModel(this.createSavedStateHandle(), gymLogApplication().workoutRepository)
+        }
+        initializer {
+            CameraViewModel(this.createSavedStateHandle(), gymLogApplication().workoutRepository)
         }
     }
 }

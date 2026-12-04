@@ -36,7 +36,7 @@ import com.example.gymlog.ui.viewmodel.DetailViewModel
 @Composable
 fun WorkoutDetailScreen(
     onEditWorkout: (Long) -> Unit,
-    onAddPhoto: () -> Unit,
+    onAddPhoto: (Long) -> Unit,
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
@@ -80,7 +80,7 @@ fun WorkoutDetailScreen(
                 DetailInfo(details)
                 DetailButtons(
                     onEdit = { onEditWorkout(details.workout.id) },
-                    onAddPhoto = onAddPhoto,
+                    onAddPhoto = { onAddPhoto(details.workout.id) },
                     onDelete = { showDeleteDialog = true }
                 )
             }
@@ -107,7 +107,7 @@ fun WorkoutDetailScreen(
             DetailSets(details)
             DetailButtons(
                 onEdit = { onEditWorkout(details.workout.id) },
-                onAddPhoto = onAddPhoto,
+                onAddPhoto = { onAddPhoto(details.workout.id) },
                 onDelete = { showDeleteDialog = true }
             )
         }
@@ -156,6 +156,8 @@ private fun DetailInfo(details: WorkoutWithSets) {
             style = MaterialTheme.typography.bodyLarge
         )
     }
+    //the progress photo taken with the camera screen, shown only when there is one
+    details.workout.photoUri?.let { WorkoutPhoto(it) }
 }
 
 //the heading and the list of sets

@@ -50,8 +50,7 @@
     <string name="delete_confirm">Delete</string>
     <string name="workout_not_found">Workout not found</string>
 
-    <!--temporary text used by the placeholder screens-->
-    <string name="placeholder_body">This screen is a placeholder. Its real content is added in a later step.</string>
+    <!--theme settings-->
     <string name="theme_title">Theme</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>
@@ -72,4 +71,28 @@
     <string name="work_status_sent">sent</string>
     <string name="work_status_failed">failed</string>
     <string name="work_status_cancelled">cancelled</string>
+
+    <!--camera-->
+    <string name="camera_permission_title">Camera permission needed</string>
+    <string name="camera_permission_text">GymLog needs the camera to take a progress photo for this workout. Photos stay on your device.</string>
+    <string name="grant_permission">Allow camera</string>
+    <string name="open_settings">Open app settings</string>
+    <string name="take_photo">Take photo</string>
+    <string name="photo_error">The photo could not be saved, please try again</string>
+    <string name="workout_photo_description">Progress photo of this workout</string>
+
+    <!--live session and sensors-->
+    <string name="live_reps_title">Reps counted</string>
+    <string name="live_plus_rep">+1 rep</string>
+    <string name="live_minus_rep">-1 rep</string>
+    <string name="live_accelerometer_reading">Accelerometer: %1$.1f m/s²</string>
+    <string name="live_accelerometer_waiting">Accelerometer: waiting for a reading</string>
+    <string name="live_accelerometer_unavailable">No accelerometer on this device, use the buttons to count reps</string>
+    <string name="live_light_reading">Light: %1$d lux</string>
+    <string name="live_light_waiting">Light sensor: waiting for a reading</string>
+    <string name="live_light_dim">Dim room, turn on a light before lifting</string>
+    <string name="live_light_ok">The light is good</string>
+    <string name="live_light_unavailable">No light sensor on this device, the lighting hint is off</string>
+    <string name="live_log_set">Log set</string>
+    <string name="live_set_error">Enter an exercise and count at least one rep</string>
 </resources>

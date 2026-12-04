@@ -167,7 +167,9 @@ fun GymLogApp(
                         onEditWorkout = { workoutId ->
                             navController.navigate("${GymLogScreen.AddEdit.name}?workoutId=$workoutId")
                         },
-                        onAddPhoto = { navController.navigate(GymLogScreen.Camera.name) },
+                        onAddPhoto = { workoutId ->
+                            navController.navigate("${GymLogScreen.Camera.name}/$workoutId")
+                        },
                         onDeleted = { navController.popBackStack() },
                         isWide = isWide
                     )
@@ -190,10 +192,13 @@ fun GymLogApp(
                 }
                 composable(route = GymLogScreen.LiveSession.name) {
                     LiveSessionScreen(
-                        onFinishSession = { navController.popBackStack() }
+                        onFinishSession = { navController.popBackStack() },
                     )
                 }
-                composable(route = GymLogScreen.Camera.name) {
+                composable(
+                    route = "${GymLogScreen.Camera.name}/{workoutId}",
+                    arguments = listOf(navArgument("workoutId") { type = NavType.LongType })
+                ) {
                     CameraScreen(
                         onDone = { navController.popBackStack() }
                     )
