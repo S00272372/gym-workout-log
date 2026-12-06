@@ -42,10 +42,10 @@ data class LiveSessionUiState(
 
 class LiveSessionViewModel(
     private val repository: WorkoutRepository,
-    private val sensors: SensorSource
+    private val sensors: SensorSource,
+    //the tests pass a detector without a minimum gap
+    private val detector: RepDetector = RepDetector()
 ) : ViewModel() {
-
-    private val detector = RepDetector()
 
     private val _uiState = MutableStateFlow(
         LiveSessionUiState(
