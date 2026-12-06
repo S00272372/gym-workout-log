@@ -22,6 +22,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -96,7 +100,9 @@ private fun SensorPanel(uiState: LiveSessionUiState, viewModel: LiveSessionViewM
     )
     Text(
         text = uiState.reps.toString(),
-        style = MaterialTheme.typography.displayLarge
+        style = MaterialTheme.typography.displayLarge,
+        //talkback reads the new number out every time a rep is counted
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(onClick = viewModel::onRepMinus) {
@@ -211,7 +217,8 @@ private fun SetPanel(
 
     Text(
         text = stringResource(R.string.sets_title),
-        style = MaterialTheme.typography.titleMedium
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() }
     )
     if (uiState.sets.isEmpty()) {
         Text(

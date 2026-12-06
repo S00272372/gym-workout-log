@@ -12,8 +12,10 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -23,8 +25,13 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -113,13 +120,34 @@ fun GymLogApp(
         bottomBar = {
             //the bottom bar is only shown on the three top level screens and only in compact windows
             if (isTopLevel && useBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                ) {
                     topLevelDestinations.forEach { destination ->
+                        val selected = currentScreen == destination.screen
+                        val lineColor = MaterialTheme.colorScheme.primary
                         NavigationBarItem(
-                            selected = currentScreen == destination.screen,
+                            selected = selected,
                             onClick = { goToTopLevel(destination.screen) },
                             icon = { Icon(destination.icon, contentDescription = null) },
-                            label = { Text(stringResource(destination.label)) }
+                            label = { Text(stringResource(destination.label)) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = Color.Transparent,
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            //a short red line above the selected item instead of the pill
+                            modifier = Modifier.drawBehind {
+                                if (selected) {
+                                    drawRect(
+                                        color = lineColor,
+                                        topLeft = Offset(size.width * 0.3f, 0f),
+                                        size = Size(size.width * 0.4f, 3.dp.toPx())
+                                    )
+                                }
+                            }
                         )
                     }
                 }
