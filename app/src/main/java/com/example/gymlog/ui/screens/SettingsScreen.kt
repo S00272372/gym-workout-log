@@ -46,6 +46,7 @@ fun SettingsScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
     val reminderEnabled by viewModel.reminderEnabled.collectAsState()
+    val weeklyGoal by viewModel.weeklyGoal.collectAsState()
     val testStatus by viewModel.testStatus.collectAsState()
     val context = LocalContext.current
 
@@ -76,6 +77,14 @@ fun SettingsScreen(
         ThemeOption(R.string.theme_system, ThemeMode.System, themeMode, viewModel::onThemeSelected)
         ThemeOption(R.string.theme_light, ThemeMode.Light, themeMode, viewModel::onThemeSelected)
         ThemeOption(R.string.theme_dark, ThemeMode.Dark, themeMode, viewModel::onThemeSelected)
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        Text(
+            text = stringResource(R.string.goal_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        WeeklyGoalSetting(weeklyGoal, viewModel::onGoalChanged)
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 

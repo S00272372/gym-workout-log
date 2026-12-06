@@ -30,6 +30,34 @@
     <string name="workouts_last_7_days">Workouts in the last 7 days: %1$d</string>
     <string name="recent_workouts">Recent workouts</string>
     <string name="no_workouts">No workouts yet. Tap Add workout to log your first one.</string>
+
+    <!--home stats and weekly goal-->
+    <string name="home_goal_label">Weekly goal</string>
+    <string name="home_goal_progress">%1$d/%2$d</string>
+    <string name="home_goal_unit">this week</string>
+    <string name="home_goal_description">%1$d of %2$d workouts done this week</string>
+    <string name="home_goal_reached">Goal reached</string>
+    <string name="home_goal_remaining">%1$d more to go</string>
+    <string name="home_week_summary">Sets: %1$d, volume: %2$s kg</string>
+    <string name="home_week_volume">Volume this week</string>
+    <string name="home_week_volume_kg">%1$s kg</string>
+    <string name="goal_title">Weekly goal</string>
+    <string name="goal_per_week">%1$d workouts per week</string>
+    <string name="goal_decrease">Decrease weekly goal</string>
+    <string name="goal_increase">Increase weekly goal</string>
+    <plurals name="home_streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <string-array name="week_day_letters">
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+        <item>S</item>
+    </string-array>
     <string name="workout_name_label">Workout name</string>
     <string name="workout_notes_label">Notes (optional)</string>
     <string name="name_required">Please enter a workout name</string>

@@ -24,6 +24,10 @@ interface WorkoutDao {
     @Query("SELECT * FROM workouts ORDER BY dateMillis DESC")
     fun observeWorkouts(): Flow<List<Workout>>
 
+    //every set of every workout, the home screen needs it for the week volume
+    @Query("SELECT * FROM exercise_sets")
+    fun observeAllSets(): Flow<List<ExerciseSet>>
+
     @Transaction
     @Query("SELECT * FROM workouts WHERE id = :workoutId")
     fun observeWorkoutWithSets(workoutId: Long): Flow<WorkoutWithSets?>

@@ -18,6 +18,7 @@ class SettingsViewModel(
     //the repository already exposes StateFlows so they are passed straight through
     val themeMode: StateFlow<ThemeMode> = repository.themeMode
     val reminderEnabled: StateFlow<Boolean> = repository.reminderEnabled
+    val weeklyGoal: StateFlow<Int> = repository.weeklyGoal
 
     //state of the one time test reminder, null while it has never been started
     val testStatus: StateFlow<WorkInfo.State?> = scheduler.observeTestStatus()
@@ -29,6 +30,10 @@ class SettingsViewModel(
 
     fun onThemeSelected(mode: ThemeMode) {
         repository.setThemeMode(mode)
+    }
+
+    fun onGoalChanged(goal: Int) {
+        repository.setWeeklyGoal(goal)
     }
 
     //saves the choice and starts or cancels the daily work

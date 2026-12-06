@@ -9,6 +9,8 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
     // Read
     val workouts: Flow<List<Workout>> = workoutDao.observeWorkouts()
 
+    val sets: Flow<List<ExerciseSet>> = workoutDao.observeAllSets()
+
     fun observeWorkoutWithSets(workoutId: Long): Flow<WorkoutWithSets?> =
         workoutDao.observeWorkoutWithSets(workoutId)
 

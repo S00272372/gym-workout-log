@@ -11,7 +11,12 @@ import com.example.gymlog.sensors.AndroidSensorSource
 //builds every viewmodel and gives it the shared repository from GymLogApplication
 object AppViewModelProvider {
     val Factory = viewModelFactory {
-        initializer { HomeViewModel(gymLogApplication().workoutRepository) }
+        initializer {
+            HomeViewModel(
+                gymLogApplication().workoutRepository,
+                gymLogApplication().settingsRepository
+            )
+        }
         initializer { HistoryViewModel(gymLogApplication().workoutRepository) }
         initializer {
             SettingsViewModel(

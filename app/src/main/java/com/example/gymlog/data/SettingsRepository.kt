@@ -19,6 +19,9 @@ class SettingsRepository(context: Context) {
     private val _reminderEnabled = MutableStateFlow(prefs.getBoolean(KEY_REMINDER_ENABLED, false))
     val reminderEnabled: StateFlow<Boolean> = _reminderEnabled.asStateFlow()
 
+    private val _weeklyGoal = MutableStateFlow(prefs.getInt(KEY_WEEKLY_GOAL, 3).coerceIn(1, 7))
+    val weeklyGoal: StateFlow<Int> = _weeklyGoal.asStateFlow()
+
     fun setThemeMode(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
         _themeMode.value = mode
@@ -27,6 +30,13 @@ class SettingsRepository(context: Context) {
     fun setReminderEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_REMINDER_ENABLED, enabled).apply()
         _reminderEnabled.value = enabled
+    }
+
+    //the goal always stays between one and seven workouts a week
+    fun setWeeklyGoal(goal: Int) {
+        val safe = goal.coerceIn(1, 7)
+        prefs.edit().putInt(KEY_WEEKLY_GOAL, safe).apply()
+        _weeklyGoal.value = safe
     }
 
     //falls back to following the system if nothing is stored yet
@@ -38,5 +48,6 @@ class SettingsRepository(context: Context) {
     private companion object {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_REMINDER_ENABLED = "reminder_enabled"
+        const val KEY_WEEKLY_GOAL = "weekly_goal"
     }
 }

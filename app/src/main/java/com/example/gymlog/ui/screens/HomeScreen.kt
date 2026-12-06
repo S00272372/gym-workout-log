@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -39,7 +40,7 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     if (isWide) {
-        //wide window actions on the left and recent workouts on the right
+        //wide window stats and buttons on the left and recent workouts on the right
         //each side scrolls on its own so nothing is cut off in landscape
         Row(
             modifier = modifier
@@ -54,7 +55,8 @@ fun HomeScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                HomeActions(uiState.workoutsLast7Days, onStartWorkout, onAddWorkout)
+                HomeSummary(uiState)
+                HomeActions(onStartWorkout, onAddWorkout)
             }
             Column(
                 modifier = Modifier
@@ -75,28 +77,29 @@ fun HomeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            HomeActions(uiState.workoutsLast7Days, onStartWorkout, onAddWorkout)
+            HomeSummary(uiState)
+            HomeActions(onStartWorkout, onAddWorkout)
             RecentWorkouts(uiState.recentWorkouts, onOpenWorkout)
         }
     }
 }
 
-//the count and the two buttons, drawn inside whatever column calls it
+//the two buttons side by side
 @Composable
 private fun HomeActions(
-    workoutsLast7Days: Int,
     onStartWorkout: () -> Unit,
     onAddWorkout: () -> Unit
 ) {
-    Text(
-        text = stringResource(R.string.workouts_last_7_days, workoutsLast7Days),
-        style = MaterialTheme.typography.headlineMedium
-    )
-    Button(onClick = onStartWorkout) {
-        Text(stringResource(R.string.start_workout))
-    }
-    OutlinedButton(onClick = onAddWorkout) {
-        Text(stringResource(R.string.add_workout))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Button(onClick = onStartWorkout, modifier = Modifier.weight(1.2f)) {
+            Text(stringResource(R.string.start_workout))
+        }
+        OutlinedButton(onClick = onAddWorkout, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.add_workout))
+        }
     }
 }
 
