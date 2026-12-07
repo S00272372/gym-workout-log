@@ -198,6 +198,7 @@ fun GymLogApp(
                         onAddPhoto = { workoutId ->
                             navController.navigate("${GymLogScreen.Camera.name}/$workoutId")
                         },
+                        onRepeated = openDetail,
                         onDeleted = { navController.popBackStack() },
                         isWide = isWide
                     )

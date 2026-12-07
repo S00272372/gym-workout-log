@@ -8,11 +8,14 @@ import com.example.gymlog.data.WorkoutRepository
 import com.example.gymlog.sensors.RepDetector
 import com.example.gymlog.sensors.SensorSource
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -22,6 +25,9 @@ const val DIM_LUX_LIMIT = 50
 
 //used when the user finishes a session without typing a name
 private const val DEFAULT_WORKOUT_NAME = "Live session"
+
+//the rest lengths in seconds the user can pick between sets
+val REST_OPTIONS_SECONDS = listOf(60, 90, 120)
 
 //the state of the live session and the screen only draws this and it never changes it directly
 data class LiveSessionUiState(
@@ -35,7 +41,10 @@ data class LiveSessionUiState(
     val lightAvailable: Boolean = true,
     val acceleration: Float? = null,   //null until the first reading arrives
     val lux: Int? = null,              //null until the first reading arrives
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
+    val restLengthSeconds: Int = REST_OPTIONS_SECONDS[1],
+    val restSecondsLeft: Int = 0,        //0 when no rest is running
+    val restFinishedCount: Int = 0       //goes up by one every time a rest ends so the screen can vibrate
 ) {
     val isDim: Boolean get() = lux != null && lux < DIM_LUX_LIMIT
 }
@@ -55,8 +64,16 @@ class LiveSessionViewModel(
     )
     val uiState: StateFlow<LiveSessionUiState> = _uiState.asStateFlow()
 
+    //the names of past exercises for the suggestions under the exercise field
+    val exerciseNames: StateFlow<List<String>> = repository.exerciseNames.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
     private var accelerometerJob: Job? = null
     private var lightJob: Job? = null
+    private var restJob: Job? = null
 
     //called when the screen becomes visible, a sensor that does not exist is simply never started
     fun startSensors() {
@@ -95,6 +112,7 @@ class LiveSessionViewModel(
 
     override fun onCleared() {
         stopSensors()
+        restJob?.cancel()
     }
 
     //events from the screen
@@ -119,6 +137,30 @@ class LiveSessionViewModel(
         _uiState.update { it.copy(reps = (it.reps - 1).coerceAtLeast(0)) }
     }
 
+    //rest timer, the length is used from the next logged set on
+    fun onRestLengthChange(seconds: Int) {
+        _uiState.update { it.copy(restLengthSeconds = seconds) }
+    }
+
+    fun onSkipRest() {
+        restJob?.cancel()
+        restJob = null
+        _uiState.update { it.copy(restSecondsLeft = 0) }
+    }
+
+    //counts down one second at a time and tells the screen when it reaches zero
+    private fun startRest() {
+        restJob?.cancel()
+        restJob = viewModelScope.launch {
+            _uiState.update { it.copy(restSecondsLeft = it.restLengthSeconds) }
+            while (_uiState.value.restSecondsLeft > 0) {
+                delay(1000)
+                _uiState.update { it.copy(restSecondsLeft = it.restSecondsLeft - 1) }
+            }
+            _uiState.update { it.copy(restFinishedCount = it.restFinishedCount + 1) }
+        }
+    }
+
     //turns the counted reps into a set and starts counting again
     fun onLogSet() {
         val s = _uiState.value
@@ -136,6 +178,7 @@ class LiveSessionViewModel(
             )
         }
         detector.reset()
+        startRest()
     }
 
     //saves the workout and its sets, a session without sets saves nothing

@@ -7,9 +7,11 @@ import com.example.gymlog.data.ExerciseSet
 import com.example.gymlog.data.Workout
 import com.example.gymlog.data.WorkoutRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -44,6 +46,16 @@ class AddEditViewModel(
     //private writable state and public read only state
     private val _uiState = MutableStateFlow(AddEditUiState())
     val uiState: StateFlow<AddEditUiState> = _uiState.asStateFlow()
+
+    //the names of past exercises for the suggestions under the exercise field
+    //lazy so the viewmodel scope is not touched while the viewmodel is being built, the local test builds it before the test dispatcher exists
+    val exerciseNames: StateFlow<List<String>> by lazy {
+        repository.exerciseNames.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+    }
 
     //kept so the date and the photo are not lost when an edited workout is saved
     private var originalWorkout: Workout? = null

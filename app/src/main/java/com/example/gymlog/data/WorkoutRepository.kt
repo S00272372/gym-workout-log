@@ -11,6 +11,8 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
 
     val sets: Flow<List<ExerciseSet>> = workoutDao.observeAllSets()
 
+    val exerciseNames: Flow<List<String>> = workoutDao.observeExerciseNames()
+
     fun observeWorkoutWithSets(workoutId: Long): Flow<WorkoutWithSets?> =
         workoutDao.observeWorkoutWithSets(workoutId)
 
@@ -23,6 +25,21 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
     suspend fun addWorkout(workout: Workout): Long = workoutDao.insertWorkout(workout)
 
     suspend fun addSet(set: ExerciseSet): Long = workoutDao.insertSet(set)
+
+    //copies a workout and its sets as a new workout dated now
+    //the photo is not copied because it belongs to the old session
+    suspend fun repeatWorkout(
+        source: WorkoutWithSets,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Long {
+        val newId = workoutDao.insertWorkout(
+            source.workout.copy(id = 0, dateMillis = nowMillis, photoUri = null)
+        )
+        source.sets.forEach { set ->
+            workoutDao.insertSet(set.copy(id = 0, workoutId = newId))
+        }
+        return newId
+    }
 
     // Update
     suspend fun updateWorkout(workout: Workout) = workoutDao.updateWorkout(workout)

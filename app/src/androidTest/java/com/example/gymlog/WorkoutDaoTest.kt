@@ -90,4 +90,16 @@ class WorkoutDaoTest {
         //the workout is gone, so the relation query returns null CASCADE removed the set
         assertNull(dao.observeWorkoutWithSets(id).first())
     }
+
+    @Test
+    fun exerciseNames_areReturnedOnceAndSorted() = runBlocking {
+        val id = dao.insertWorkout(Workout(name = "Push day", dateMillis = 1000L))
+        dao.insertSet(ExerciseSet(workoutId = id, exerciseName = "Squat", reps = 5, weightKg = 80.0))
+        dao.insertSet(ExerciseSet(workoutId = id, exerciseName = "Bench press", reps = 8, weightKg = 60.0))
+        dao.insertSet(ExerciseSet(workoutId = id, exerciseName = "Squat", reps = 5, weightKg = 85.0))
+
+        val names = dao.observeExerciseNames().first()
+
+        assertEquals(listOf("Bench press", "Squat"), names)
+    }
 }

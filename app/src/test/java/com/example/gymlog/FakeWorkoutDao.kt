@@ -30,6 +30,9 @@ class FakeWorkoutDao : WorkoutDao {
 
     override fun observeAllSets(): Flow<List<ExerciseSet>> = flowOf(sets.toList())
 
+    override fun observeExerciseNames(): Flow<List<String>> =
+        flowOf(sets.map { it.exerciseName }.distinct().sorted())
+
     override fun observeWorkoutWithSets(workoutId: Long): Flow<WorkoutWithSets?> = flowOf(null)
 
     override suspend fun getWorkout(workoutId: Long): Workout? =

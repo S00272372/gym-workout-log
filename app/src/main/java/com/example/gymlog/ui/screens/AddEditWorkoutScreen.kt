@@ -114,6 +114,7 @@ private fun FormFields(uiState: AddEditUiState, viewModel: AddEditViewModel) {
 //the sets already added and the fields for the next set
 @Composable
 private fun SetsEditor(uiState: AddEditUiState, viewModel: AddEditViewModel) {
+    val exerciseNames by viewModel.exerciseNames.collectAsState()
     Text(
         text = stringResource(R.string.sets_title),
         style = MaterialTheme.typography.titleLarge
@@ -147,6 +148,11 @@ private fun SetsEditor(uiState: AddEditUiState, viewModel: AddEditViewModel) {
         label = { Text(stringResource(R.string.exercise_label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth()
+    )
+    ExerciseSuggestions(
+        names = exerciseNames,
+        typed = uiState.newExercise,
+        onPick = viewModel::onNewExerciseChange
     )
     Row(
         modifier = Modifier.fillMaxWidth(),

@@ -3,6 +3,9 @@ package com.example.gymlog
 import com.example.gymlog.data.WorkoutRepository
 import com.example.gymlog.sensors.RepDetector
 import com.example.gymlog.ui.viewmodel.LiveSessionViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 
 //local unit test the viewmodel gets a fake dao and a fake sensor so no phone is needed
+@OptIn(ExperimentalCoroutinesApi::class)
 class LiveSessionViewModelTest {
 
     @get:Rule
@@ -121,5 +125,50 @@ class LiveSessionViewModelTest {
 
         assertTrue(finished)
         assertEquals(0, dao.workouts.size)
+    }
+
+    //logs one valid set the way the screen would
+    private fun logOneSet(viewModel: LiveSessionViewModel) {
+        viewModel.onExerciseChange("Bench press")
+        viewModel.onRepPlus()
+        viewModel.onLogSet()
+    }
+
+    @Test
+    fun loggingASet_startsTheRestTimerAndCountsDown() = runTest {
+        val viewModel = createViewModel(FakeSensorSource())
+
+        logOneSet(viewModel)
+        assertEquals(90, viewModel.uiState.value.restSecondsLeft)
+
+        //a tick that lands exactly on the target time is not run yet so the clock goes one millisecond further
+        advanceTimeBy(30_001)
+        assertEquals(60, viewModel.uiState.value.restSecondsLeft)
+
+        advanceTimeBy(60_000)
+        assertEquals(0, viewModel.uiState.value.restSecondsLeft)
+        assertEquals(1, viewModel.uiState.value.restFinishedCount)
+    }
+
+    @Test
+    fun restLengthChange_isUsedForTheNextSet() = runTest {
+        val viewModel = createViewModel(FakeSensorSource())
+
+        viewModel.onRestLengthChange(60)
+        logOneSet(viewModel)
+
+        assertEquals(60, viewModel.uiState.value.restSecondsLeft)
+    }
+
+    @Test
+    fun skippingTheRest_stopsTheCountdownWithoutAFinishSignal() = runTest {
+        val viewModel = createViewModel(FakeSensorSource())
+
+        logOneSet(viewModel)
+        viewModel.onSkipRest()
+        advanceTimeBy(120_000)
+
+        assertEquals(0, viewModel.uiState.value.restSecondsLeft)
+        assertEquals(0, viewModel.uiState.value.restFinishedCount)
     }
 }

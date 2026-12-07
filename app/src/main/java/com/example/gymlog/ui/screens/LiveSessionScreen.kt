@@ -18,9 +18,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -48,6 +53,16 @@ fun LiveSessionScreen(
     //the sensors only run while the screen is visible
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.startSensors() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.stopSensors() }
+
+    //one buzz every time a rest ends, the saved count stops a second buzz after a rotation
+    val context = LocalContext.current
+    var buzzedCount by rememberSaveable { mutableIntStateOf(uiState.restFinishedCount) }
+    LaunchedEffect(uiState.restFinishedCount) {
+        if (uiState.restFinishedCount > buzzedCount) {
+            vibrateOnce(context)
+        }
+        buzzedCount = uiState.restFinishedCount
+    }
 
     if (isWide) {
         //wide window: sensors on the left and the set form on the right
@@ -180,6 +195,7 @@ private fun SetPanel(
     viewModel: LiveSessionViewModel,
     onFinishSession: () -> Unit
 ) {
+    val exerciseNames by viewModel.exerciseNames.collectAsState()
     OutlinedTextField(
         value = uiState.workoutName,
         onValueChange = viewModel::onWorkoutNameChange,
@@ -200,6 +216,11 @@ private fun SetPanel(
         },
         modifier = Modifier.fillMaxWidth()
     )
+    ExerciseSuggestions(
+        names = exerciseNames,
+        typed = uiState.exercise,
+        onPick = viewModel::onExerciseChange
+    )
     OutlinedTextField(
         value = uiState.weight,
         onValueChange = viewModel::onWeightChange,
@@ -214,6 +235,13 @@ private fun SetPanel(
     ) {
         Text(stringResource(R.string.live_log_set))
     }
+    RestTimerCard(
+        secondsLeft = uiState.restSecondsLeft,
+        lengthSeconds = uiState.restLengthSeconds,
+        finishedOnce = uiState.restFinishedCount > 0,
+        onLengthChange = viewModel::onRestLengthChange,
+        onSkip = viewModel::onSkipRest
+    )
 
     Text(
         text = stringResource(R.string.sets_title),

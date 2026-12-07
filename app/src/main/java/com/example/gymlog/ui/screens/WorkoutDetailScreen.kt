@@ -26,9 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gymlog.R
+import com.example.gymlog.data.ExerciseRecord
 import com.example.gymlog.data.WorkoutWithSets
 import com.example.gymlog.ui.viewmodel.AppViewModelProvider
 import com.example.gymlog.ui.viewmodel.DetailViewModel
@@ -37,6 +41,7 @@ import com.example.gymlog.ui.viewmodel.DetailViewModel
 fun WorkoutDetailScreen(
     onEditWorkout: (Long) -> Unit,
     onAddPhoto: (Long) -> Unit,
+    onRepeated: (Long) -> Unit,
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
@@ -81,6 +86,7 @@ fun WorkoutDetailScreen(
                 DetailButtons(
                     onEdit = { onEditWorkout(details.workout.id) },
                     onAddPhoto = { onAddPhoto(details.workout.id) },
+                    onRepeat = { viewModel.repeatWorkout(onRepeated) },
                     onDelete = { showDeleteDialog = true }
                 )
             }
@@ -92,6 +98,7 @@ fun WorkoutDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 DetailSets(details)
+                DetailRecords(uiState.records)
             }
         }
     } else {
@@ -105,9 +112,11 @@ fun WorkoutDetailScreen(
         ) {
             DetailInfo(details)
             DetailSets(details)
+            DetailRecords(uiState.records)
             DetailButtons(
                 onEdit = { onEditWorkout(details.workout.id) },
                 onAddPhoto = { onAddPhoto(details.workout.id) },
+                onRepeat = { viewModel.repeatWorkout(onRepeated) },
                 onDelete = { showDeleteDialog = true }
             )
         }
@@ -187,15 +196,46 @@ private fun DetailSets(details: WorkoutWithSets) {
     }
 }
 
+//the heaviest weight per exercise, an exercise that was beaten in this workout is marked as a new record
+@Composable
+private fun DetailRecords(records: List<ExerciseRecord>) {
+    if (records.isEmpty()) return
+    Text(
+        text = stringResource(R.string.records_title),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.semantics { heading() }
+    )
+    records.forEach { record ->
+        Text(
+            text = stringResource(
+                if (record.isNewRecord) R.string.records_item_new else R.string.records_item,
+                record.exerciseName,
+                record.bestKg.toString()
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (record.isNewRecord) FontWeight.Bold else null,
+            color = if (record.isNewRecord) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        )
+    }
+}
+
 //edit, photo and delete buttons
 @Composable
 private fun DetailButtons(
     onEdit: () -> Unit,
     onAddPhoto: () -> Unit,
+    onRepeat: () -> Unit,
     onDelete: () -> Unit
 ) {
     Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.edit_workout))
+    }
+    OutlinedButton(onClick = onRepeat, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.repeat_workout))
     }
     OutlinedButton(onClick = onAddPhoto, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.add_photo))
