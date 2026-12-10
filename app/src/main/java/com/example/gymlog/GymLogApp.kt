@@ -222,6 +222,7 @@ fun GymLogApp(
                 composable(route = GymLogScreen.LiveSession.name) {
                     LiveSessionScreen(
                         onFinishSession = { navController.popBackStack() },
+                        isWide = isWide
                     )
                 }
                 composable(
